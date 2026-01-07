@@ -3,11 +3,11 @@
 
 ---
 
-## 🎯 Description
+## Description
 
 Application mobile PWA affichant quotidiennement l'un des 49 stratagèmes de votre livre "L'Art de la Guerre du CISO". Chaque stratagème transpose une citation de Sun Tzu en principe de cybersécurité moderne.
 
-## ✨ Fonctionnalités Complètes
+## Fonctionnalités Complètes
 
 ### Navigation & Organisation
 - **49 Stratagèmes** classés en 3 catégories :
