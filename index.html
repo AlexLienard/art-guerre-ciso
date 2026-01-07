@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#1a1a2e">
+    <title>L'Art de la Guerre du CISO - 49 Stratagèmes</title>
+    <link rel="manifest" href="manifest.json">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #1a1a2e;
+            --secondary: #16213e;
+            --accent: #0f4c75;
+            --highlight: #3282b8;
+            --text: #eee;
+            --text-secondary: #bbb;
+            --gold: #ffd700;
+            --red: #e74c3c;
+            --card-bg: #16213e;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        body.light-mode {
+            --primary: #f5f5f5;
+            --secondary: #ffffff;
+            --accent: #2196F3;
+            --highlight: #1976D2;
+            --text: #333;
+            --text-secondary: #666;
+            --card-bg: #ffffff;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease;
+        }
+
+        .header {
+            background: var(--secondary);
+            padding: 1rem;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .app-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, var(--highlight), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .stratagem-counter {
+            font-size: 0.8rem;
+            color: var(--gold);
+            background: rgba(255, 215, 0, 0.1);
+            padding: 0.2rem 0.6rem;
+            border-radius: 10px;
+            border: 1px solid var(--gold);
+        }
+
+        .header-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            color: var(--text);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 50%;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+        }
+
+        .icon-btn:hover {
+            background: var(--accent);
+            transform: scale(1.1);
+        }
+
+        .icon-btn.active {
+            color: var(--gold);
+        }
+
+        .container {
+            flex: 1;
+            padding: 2rem 1rem;
+            max-width: 600px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .date-display {
+            text-align: center;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .thought-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+            animation: slideIn 0.5s ease;
+            border: 2px solid transparent;
+            transition: border 0.3s;
+        }
+
+        .thought-card.category-offensive {
+            border-color: var(--red);
+        }
+
+        .thought-card.category-defensive {
+            border-color: var(--highlight);
+        }
+
+        .thought-card.category-adaptive {
+            border-color: var(--gold);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .thought-card::before {
+            content: '☯';
+            position: absolute;
+            top: -20px;
+            right: -20px;
+            font-size: 100px;
+            opacity: 0.05;
+            transform: rotate(15deg);
+        }
+
+        .stratagem-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .stratagem-number {
+            background: linear-gradient(135deg, var(--red), var(--accent));
+            color: white;
+            padding: 0.5rem 0.8rem;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .chapter-tag {
+            display: inline-block;
+            background: var(--accent);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+
+        .quote-section {
+            margin-bottom: 1.5rem;
+            padding-left: 1rem;
+            border-left: 3px solid var(--highlight);
+        }
+
+        .quote-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .quote-text {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            font-style: italic;
+        }
+
+        .ciso-quote {
+            background: linear-gradient(135deg, var(--accent), var(--highlight));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 500;
+        }
+
+        .action-bar {
+            display: flex;
+            justify-content: space-around;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .action-btn {
+            flex: 1;
+            background: none;
+            border: 1px solid var(--accent);
+            color: var(--text);
+            padding: 0.8rem 1rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .action-btn:hover {
+            background: var(--accent);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(50, 130, 184, 0.3);
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .nav-btn {
+            background: var(--accent);
+            border: none;
+            color: white;
+            padding: 1rem;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-size: 1rem;
+        }
+
+        .nav-btn:hover {
+            background: var(--highlight);
+            transform: translateY(-2px);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            animation: fadeIn 0.3s;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+            animation: slideUp 0.3s;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .modal-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: var(--text);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.5rem;
+        }
+
+        .favorites-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .favorite-item {
+            background: var(--primary);
+            padding: 1rem;
+            border-radius: 10px;
+            border-left: 3px solid var(--gold);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .favorite-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .favorite-date {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .favorite-preview {
+            font-size: 0.9rem;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: var(--text-secondary);
+            padding: 2rem;
+        }
+
+        .search-bar {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid var(--accent);
+            border-radius: 10px;
+            background: var(--primary);
+            color: var(--text);
+            margin-bottom: 1rem;
+            font-size: 1rem;
+        }
+
+        .theme-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .theme-badge {
+            padding: 0.5rem 1rem;
+            background: var(--accent);
+            border-radius: 20px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .theme-badge:hover {
+            background: var(--highlight);
+            transform: scale(1.05);
+        }
+
+        .theme-badge.offensive {
+            background: var(--red);
+        }
+
+        .theme-badge.defensive {
+            background: var(--highlight);
+        }
+
+        .theme-badge.adaptive {
+            background: var(--gold);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--highlight));
+            transition: width 0.5s ease;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: var(--primary);
+            padding: 1rem;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--highlight);
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--accent);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            z-index: 2000;
+            transition: transform 0.3s;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        @media (min-width: 768px) {
+            .thought-card {
+                padding: 2.5rem;
+            }
+            
+            .quote-text {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <h1 class="app-title">
+                ⚔️ L'Art de la Guerre du CISO
+                <span class="stratagem-counter" id="stratagemCounter">1/49</span>
+            </h1>
+            <div class="header-buttons">
+                <button class="icon-btn" id="themeToggle" aria-label="Changer le thème">🌓</button>
+                <button class="icon-btn" id="favoritesBtn" aria-label="Favoris">⭐</button>
+                <button class="icon-btn" id="searchBtn" aria-label="Rechercher">🔍</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="date-display" id="dateDisplay"></div>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+        
+        <div class="nav-buttons">
+            <button class="nav-btn" id="prevBtn">
+                ← Précédent
+            </button>
+            <button class="nav-btn" id="todayBtn">
+                📅 Aujourd'hui
+            </button>
+            <button class="nav-btn" id="nextBtn">
+                Suivant →
+            </button>
+        </div>
+
+        <div class="thought-card" id="thoughtCard">
+            <div class="stratagem-header">
+                <div class="stratagem-number" id="stratagemNumber">Stratagème 1</div>
+                <div class="chapter-tag" id="chapterTag">Chargement...</div>
+            </div>
+            
+            <div class="quote-section">
+                <div class="quote-label">Sun Tzu - L'Art de la Guerre</div>
+                <div class="quote-text" id="sunTzuQuote">Chargement...</div>
+            </div>
+            
+            <div class="quote-section">
+                <div class="quote-label">Transposition CISO</div>
+                <div class="quote-text ciso-quote" id="cisoQuote">Chargement...</div>
+            </div>
+            
+            <div class="action-bar">
+                <button class="action-btn" id="favoriteBtn">
+                    <span id="favIcon">☆</span> Favori
+                </button>
+                <button class="action-btn" id="shareBtn">
+                    📤 Partager
+                </button>
+                <button class="action-btn" id="linkedinBtn">
+                    💼 LinkedIn
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Favoris -->
+    <div class="modal" id="favoritesModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">⭐ Mes Favoris</h2>
+                <button class="close-btn" onclick="closeFavoritesModal()">✕</button>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalViewed">0</div>
+                    <div class="stat-label">Stratagèmes lus</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalFavorites">0</div>
+                    <div class="stat-label">Favoris</div>
+                </div>
+            </div>
+            <div class="favorites-list" id="favoritesList"></div>
+        </div>
+    </div>
+
+    <!-- Modal Recherche -->
+    <div class="modal" id="searchModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">🔍 Explorer les 49 Stratagèmes</h2>
+                <button class="close-btn" onclick="closeSearchModal()">✕</button>
+            </div>
+            <input type="text" class="search-bar" id="searchInput" placeholder="Rechercher un stratagème...">
+            <div class="theme-list" id="themeList">
+                <span class="theme-badge offensive" onclick="filterByCategory('offensive')">🗡️ Offensifs</span>
+                <span class="theme-badge defensive" onclick="filterByCategory('defensive')">🛡️ Défensifs</span>
+                <span class="theme-badge adaptive" onclick="filterByCategory('adaptive')">🔄 Adaptatifs</span>
+                <span class="theme-badge" onclick="showAllStratagems()">📚 Tous</span>
+            </div>
+            <div class="favorites-list" id="searchResults"></div>
+        </div>
+    </div>
+
+    <!-- Toast de notification -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // Les 49 Stratagèmes de l'Art de la Guerre du CISO
+        const stratagemes = [
+            {
+                id: 1,
+                numero: 1,
+                sunTzu: "Connais ton ennemi et connais-toi toi-même; en cent batailles tu ne courras jamais aucun danger.",
+                ciso: "Maîtrise parfaitement ton infrastructure et comprends les tactiques des attaquants; aucune APT ne pourra te surprendre.",
+                chapitre: "Stratégie Fondamentale",
+                theme: "Connaissance",
+                categorie: "defensive"
+            },
+            {
+                id: 2,
+                numero: 2,
+                sunTzu: "L'art suprême de la guerre est de soumettre l'ennemi sans combattre.",
+                ciso: "L'excellence en cybersécurité est de décourager les attaquants par une posture défensive si robuste qu'ils abandonnent avant même de tenter.",
+                chapitre: "Dissuasion",
+                theme: "Prévention",
+                categorie: "defensive"
+            },
+            {
+                id: 3,
+                numero: 3,
+                sunTzu: "Toute guerre est fondée sur la tromperie.",
+                ciso: "Deploy des honeypots, des canaries et des leurres. Que l'attaquant ne sache jamais ce qui est réel de ce qui est piège.",
+                chapitre: "Déception Active",
+                theme: "Honeypots",
+                categorie: "offensive"
+            },
+            {
+                id: 4,
+                numero: 4,
+                sunTzu: "La victoire est remportée avant même que la bataille ne commence.",
+                ciso: "La résilience se construit en amont : threat modeling, architecture sécurisée, et exercices de crise réguliers.",
+                chapitre: "Préparation",
+                theme: "Architecture",
+                categorie: "defensive"
+            },
+            {
+                id: 5,
+                numero: 5,
+                sunTzu: "Sois subtil jusqu'à l'invisible; sois mystérieux jusqu'à l'inaudible.",
+                ciso: "Masque tes capacités de détection. Que l'attaquant ne sache jamais s'il est observé ou non.",
+                chapitre: "Obscurité Défensive",
+                theme: "OPSEC",
+                categorie: "defensive"
+            },
+            {
+                id: 6,
+                numero: 6,
+                sunTzu: "La rapidité est l'essence de la guerre.",
+                ciso: "MTTD et MTTR sont tes KPIs critiques. Chaque minute de retard multiplie l'impact d'une brèche.",
+                chapitre: "Incident Response",
+                theme: "Rapidité",
+                categorie: "adaptive"
+            },
+            {
+                id: 7,
+                numero: 7,
+                sunTzu: "Un général sage s'assure que ses troupes se nourrissent sur l'ennemi.",
+                ciso: "Transforme chaque tentative d'intrusion en intelligence. Les IOCs d'aujourd'hui sont ta protection de demain.",
+                chapitre: "Threat Intelligence",
+                theme: "Apprentissage",
+                categorie: "adaptive"
+            },
+            {
+                id: 8,
+                numero: 8,
+                sunTzu: "L'invincibilité se trouve dans la défense; la possibilité de victoire dans l'attaque.",
+                ciso: "La conformité assure ta survie légale; les red teams et bug bounties assurent ta supériorité technique.",
+                chapitre: "Équilibre",
+                theme: "Red Team",
+                categorie: "offensive"
+            },
+            {
+                id: 9,
+                numero: 9,
+                sunTzu: "Traite tes soldats comme tes enfants.",
+                ciso: "Investis massivement dans la formation de ton SOC. Des analystes motivés sont ta première ligne de défense.",
+                chapitre: "Leadership",
+                theme: "Équipe",
+                categorie: "defensive"
+            },
+            {
+                id: 10,
+                numero: 10,
+                sunTzu: "Si tu utilises l'ennemi pour vaincre l'ennemi, tu seras puissant.",
+                ciso: "Laisse les attaquants déclencher tes alertes et révéler leurs TTPs dans tes honeynets surveillés.",
+                chapitre: "Piège Actif",
+                theme: "Deception",
+                categorie: "offensive"
+            },
+            {
+                id: 11,
+                numero: 11,
+                sunTzu: "L'eau n'a pas de forme constante.",
+                ciso: "Ton architecture de sécurité doit être fluide et adaptative face à un paysage de menaces en évolution constante.",
+                chapitre: "Adaptabilité",
+                theme: "Évolution",
+                categorie: "adaptive"
+            },
+            {
+                id: 12,
+                numero: 12,
+                sunTzu: "Un royaume divisé ne peut tenir.",
+                ciso: "Brise les silos entre IT, SecOps et métiers. La sécurité fragmentée est une sécurité défaillante.",
+                chapitre: "Unification",
+                theme: "Collaboration",
+                categorie: "defensive"
+            },
+            {
+                id: 13,
+                numero: 13,
+                sunTzu: "Les espions sont le trésor du souverain.",
+                ciso: "Tes feeds OSINT, tes ISACs sectoriels et tes partenariats sont tes yeux dans le dark web.",
+                chapitre: "Renseignement",
+                theme: "Intelligence",
+                categorie: "offensive"
+            },
+            {
+                id: 14,
+                numero: 14,
+                sunTzu: "Fais du bruit à l'est, attaque à l'ouest.",
+                ciso: "Méfie-toi des diversions : le DDoS qui masque l'exfiltration, le ransomware qui cache l'espionnage.",
+                chapitre: "Vigilance",
+                theme: "Correlation",
+                categorie: "defensive"
+            },
+            {
+                id: 15,
+                numero: 15,
+                sunTzu: "Celui qui arrive premier sur le terrain attend l'ennemi.",
+                ciso: "Établis tes baselines, déploie ton monitoring. Sois présent dans ton SI avant l'attaquant.",
+                chapitre: "Présence",
+                theme: "Monitoring",
+                categorie: "defensive"
+            },
+            {
+                id: 16,
+                numero: 16,
+                sunTzu: "Le nombre seul ne confère aucun avantage.",
+                ciso: "Trois experts valent mieux que dix juniors. La qualité de ton SOC prime sur sa taille.",
+                chapitre: "Excellence",
+                theme: "Expertise",
+                categorie: "defensive"
+            },
+            {
+                id: 17,
+                numero: 17,
+                sunTzu: "Les opportunités se multiplient à mesure qu'elles sont saisies.",
+                ciso: "Chaque incident résolu renforce ta posture. Les lessons learned deviennent des contrôles permanents.",
+                chapitre: "Amélioration",
+                theme: "RETEX",
+                categorie: "adaptive"
+            },
+            {
+                id: 18,
+                numero: 18,
+                sunTzu: "Le général qui recule sans craindre la disgrâce protège son pays.",
+                ciso: "Assume publiquement les échecs de sécurité. La transparence construit la confiance plus que le déni.",
+                chapitre: "Intégrité",
+                theme: "Communication",
+                categorie: "adaptive"
+            },
+            {
+                id: 19,
+                numero: 19,
+                sunTzu: "Impose ta volonté à l'ennemi.",
+                ciso: "Zero Trust, microsegmentation, moindre privilège : force l'attaquant à jouer selon tes règles.",
+                chapitre: "Contrôle",
+                theme: "Zero Trust",
+                categorie: "defensive"
+            },
+            {
+                id: 20,
+                numero: 20,
+                sunTzu: "Une nation détruite ne peut être restaurée.",
+                ciso: "Une réputation détruite par une mega-brèche met des années à se reconstruire. Protège-la comme un actif critique.",
+                chapitre: "Réputation",
+                theme: "Impact",
+                categorie: "defensive"
+            },
+            {
+                id: 21,
+                numero: 21,
+                sunTzu: "Ne répète pas les tactiques qui t'ont fait gagner.",
+                ciso: "Les playbooks sont des guides, non des dogmes. Chaque incident est unique et demande créativité.",
+                chapitre: "Innovation",
+                theme: "Flexibilité",
+                categorie: "adaptive"
+            },
+            {
+                id: 22,
+                numero: 22,
+                sunTzu: "Si les ordres sont clairs et non suivis, c'est la faute des chefs.",
+                ciso: "Si tes politiques sont violées, interroge leur applicabilité avant de blâmer les utilisateurs.",
+                chapitre: "Gouvernance",
+                theme: "Politique",
+                categorie: "defensive"
+            },
+            {
+                id: 23,
+                numero: 23,
+                sunTzu: "Attaque là où l'ennemi ne peut te défendre.",
+                ciso: "Teste constamment tes propres défenses. Trouve tes angles morts avant que l'adversaire ne les découvre.",
+                chapitre: "Audit Offensif",
+                theme: "Pentest",
+                categorie: "offensive"
+            },
+            {
+                id: 24,
+                numero: 24,
+                sunTzu: "Le terrain détermine le mouvement.",
+                ciso: "Ton architecture réseau dicte les chemins d'attaque possibles. Conçois-la pour canaliser et piéger.",
+                chapitre: "Architecture",
+                theme: "Design",
+                categorie: "defensive"
+            },
+            {
+                id: 25,
+                numero: 25,
+                sunTzu: "Divise l'ennemi pour le conquérir.",
+                ciso: "Isole les systèmes compromis instantanément. La segmentation limite la propagation latérale.",
+                chapitre: "Containment",
+                theme: "Isolation",
+                categorie: "defensive"
+            },
+            {
+                id: 26,
+                numero: 26,
+                sunTzu: "Connais le terrain comme ta propre main.",
+                ciso: "Cartographie exhaustive de tes assets, de tes flux, de tes dépendances. L'inventaire est ta première défense.",
+                chapitre: "Asset Management",
+                theme: "Inventaire",
+                categorie: "defensive"
+            },
+            {
+                id: 27,
+                numero: 27,
+                sunTzu: "L'ennemi fatigué est un ennemi vaincu.",
+                ciso: "Augmente le coût de l'attaque : MFA, rotation des credentials, chiffrement. Épuise l'attaquant économiquement.",
+                chapitre: "Friction",
+                theme: "Coût",
+                categorie: "defensive"
+            },
+            {
+                id: 28,
+                numero: 28,
+                sunTzu: "Transforme le faible en fort.",
+                ciso: "Tes utilisateurs sont ta plus grande vulnérabilité. Forme-les pour en faire ta première ligne de détection.",
+                chapitre: "Awareness",
+                theme: "Formation",
+                categorie: "adaptive"
+            },
+            {
+                id: 29,
+                numero: 29,
+                sunTzu: "La colère du général est la mort de l'armée.",
+                ciso: "Dans la crise, reste calme. Les décisions émotionnelles en incident response sont toujours mauvaises.",
+                chapitre: "Sang-froid",
+                theme: "Crisis",
+                categorie: "adaptive"
+            },
+            {
+                id: 30,
+                numero: 30,
+                sunTzu: "La meilleure victoire est celle sans bataille.",
+                ciso: "Patch management proactif, configuration hardenée, vulnérabilités zero-day mitigées : évite le combat.",
+                chapitre: "Prévention",
+                theme: "Hardening",
+                categorie: "defensive"
+            },
+            {
+                id: 31,
+                numero: 31,
+                sunTzu: "Les alliances multiplient la force.",
+                ciso: "ISACs, CERTs, partenariats : ta communauté est ta force. Partage tes IOCs, reçois de l'intelligence.",
+                chapitre: "Communauté",
+                theme: "Sharing",
+                categorie: "adaptive"
+            },
+            {
+                id: 32,
+                numero: 32,
+                sunTzu: "Le mystère est une arme.",
+                ciso: "Ne révèle jamais publiquement l'étendue de tes capacités de détection et de réponse.",
+                chapitre: "OPSEC",
+                theme: "Discrétion",
+                categorie: "defensive"
+            },
+            {
+                id: 33,
+                numero: 33,
+                sunTzu: "Frappe comme la foudre.",
+                ciso: "Automatisation de la réponse : du detection au containment en millisecondes, pas en heures.",
+                chapitre: "SOAR",
+                theme: "Automatisation",
+                categorie: "offensive"
+            },
+            {
+                id: 34,
+                numero: 34,
+                sunTzu: "L'adaptation est survie.",
+                ciso: "Les TTPs évoluent quotidiennement. Ta défense doit apprendre et s'adapter en temps réel.",
+                chapitre: "ML/AI",
+                theme: "Intelligence",
+                categorie: "adaptive"
+            },
+            {
+                id: 35,
+                numero: 35,
+                sunTzu: "Économise tes forces pour le moment crucial.",
+                ciso: "Ne gaspille pas tes ressources sur des alertes low-priority. Concentre-toi sur les crown jewels.",
+                chapitre: "Priorisation",
+                theme: "Focus",
+                categorie: "defensive"
+            },
+            {
+                id: 36,
+                numero: 36,
+                sunTzu: "La patience du chasseur capture la proie.",
+                ciso: "Threat hunting proactif : traquer silencieusement les indicateurs subtils de compromission.",
+                chapitre: "Hunting",
+                theme: "Proactivité",
+                categorie: "offensive"
+            },
+            {
+                id: 37,
+                numero: 37,
+                sunTzu: "Le feu détruit mais aussi purifie.",
+                ciso: "Après chaque incident majeur, reconstruis plus fort. La crise est opportunité d'amélioration.",
+                chapitre: "Résilience",
+                theme: "Phoenix",
+                categorie: "adaptive"
+            },
+            {
+                id: 38,
+                numero: 38,
+                sunTzu: "L'information est le nerf de la guerre.",
+                ciso: "Logs centralisés, corrélation temps réel, contexte enrichi : la donnée est ta meilleure arme.",
+                chapitre: "SIEM",
+                theme: "Visibilité",
+                categorie: "defensive"
+            },
+            {
+                id: 39,
+                numero: 39,
+                sunTzu: "La retraite stratégique préserve la force.",
+                ciso: "Savoir déconnecter des systèmes compromis rapidement limite les dégâts. Le kill switch est vital.",
+                chapitre: "Isolation",
+                theme: "Damage Control",
+                categorie: "defensive"
+            },
+            {
+                id: 40,
+                numero: 40,
+                sunTzu: "Le sage prépare trois plans.",
+                ciso: "Plan A: prévention. Plan B: détection rapide. Plan C: recovery et continuité. Tous testés régulièrement.",
+                chapitre: "BCP/DRP",
+                theme: "Contingence",
+                categorie: "defensive"
+            },
+            {
+                id: 41,
+                numero: 41,
+                sunTzu: "L'unité de commandement garantit la victoire.",
+                ciso: "Un seul décideur en crise. Les comités en incident response paralysent l'action.",
+                chapitre: "Command",
+                theme: "Décision",
+                categorie: "adaptive"
+            },
+            {
+                id: 42,
+                numero: 42,
+                sunTzu: "L'ennemi révèle ses plans par ses mouvements.",
+                ciso: "Les patterns de reconnaissance révèlent l'intention. Détecte les pre-attack indicators.",
+                chapitre: "Early Warning",
+                theme: "Anticipation",
+                categorie: "defensive"
+            },
+            {
+                id: 43,
+                numero: 43,
+                sunTzu: "Le sacrifice tactique permet la victoire stratégique.",
+                ciso: "Accepte des risques calculés sur le non-critique pour sur-protéger tes crown jewels.",
+                chapitre: "Risk Management",
+                theme: "Trade-offs",
+                categorie: "adaptive"
+            },
+            {
+                id: 44,
+                numero: 44,
+                sunTzu: "La discipline est la base de toute armée.",
+                ciso: "Process, procédures, compliance : l'excellence opérationnelle bat le talent désorganisé.",
+                chapitre: "Maturity",
+                theme: "Process",
+                categorie: "defensive"
+            },
+            {
+                id: 45,
+                numero: 45,
+                sunTzu: "L'exemple du chef inspire les troupes.",
+                ciso: "Sois le premier à suivre les politiques de sécurité. Le leadership par l'exemple est irremplaçable.",
+                chapitre: "Leadership",
+                theme: "Exemplarité",
+                categorie: "adaptive"
+            },
+            {
+                id: 46,
+                numero: 46,
+                sunTzu: "La vérité est la première victime de la guerre.",
+                ciso: "En incident, vérifie trois fois chaque information. Les faux positifs créent le chaos.",
+                chapitre: "Investigation",
+                theme: "Vérification",
+                categorie: "defensive"
+            },
+            {
+                id: 47,
+                numero: 47,
+                sunTzu: "Le temps est l'allié du défenseur préparé.",
+                ciso: "Plus l'attaquant reste dans ton SI, plus tu apprends ses techniques. Le monitoring patient révèle tout.",
+                chapitre: "Persistence",
+                theme: "Observation",
+                categorie: "offensive"
+            },
+            {
+                id: 48,
+                numero: 48,
+                sunTzu: "La victoire finale appartient à celui qui persévère.",
+                ciso: "La cybersécurité est un marathon sans ligne d'arrivée. L'endurance mentale détermine le survivant.",
+                chapitre: "Endurance",
+                theme: "Résilience",
+                categorie: "adaptive"
+            },
+            {
+                id: 49,
+                numero: 49,
+                sunTzu: "Après la victoire, reste vigilant.",
+                ciso: "Post-incident : l'attaquant reviendra. Assume breach, maintiens la garde haute, améliore constamment.",
+                chapitre: "Vigilance Éternelle",
+                theme: "Continuité",
+                categorie: "adaptive"
+            }
+        ];
+
+        // État de l'application
+        let currentDate = new Date();
+        let currentIndex = 0;
+        let favorites = JSON.parse(localStorage.getItem('cisoFavorites49')) || [];
+        let viewedStratagems = JSON.parse(localStorage.getItem('viewedStratagems49')) || {};
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeApp();
+            loadStratagem();
+            setupEventListeners();
+            checkIfFavorite();
+            updateStats();
+        });
+
+        function initializeApp() {
+            updateDateDisplay();
+            
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'light') {
+                document.body.classList.add('light-mode');
+            }
+            
+            // Calcul du stratagème du jour (1-49 tournant)
+            const startDate = new Date('2024-01-01');
+            const daysDiff = Math.floor((currentDate - startDate) / (1000 * 60 * 60 * 24));
+            currentIndex = daysDiff % stratagemes.length;
+        }
+
+        function updateDateDisplay() {
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('dateDisplay').textContent = 
+                currentDate.toLocaleDateString('fr-FR', options).toUpperCase();
+        }
+
+        function loadStratagem(index = null) {
+            if (index !== null) {
+                currentIndex = index;
+            }
+            
+            const stratagem = stratagemes[currentIndex];
+            
+            // Animation
+            const card = document.getElementById('thoughtCard');
+            card.style.opacity = '0';
+            
+            setTimeout(() => {
+                // Mise à jour du contenu
+                document.getElementById('stratagemNumber').textContent = `Stratagème ${stratagem.numero}`;
+                document.getElementById('stratagemCounter').textContent = `${stratagem.numero}/49`;
+                document.getElementById('chapterTag').textContent = stratagem.chapitre;
+                document.getElementById('sunTzuQuote').textContent = stratagem.sunTzu;
+                document.getElementById('cisoQuote').textContent = stratagem.ciso;
+                
+                // Style selon catégorie
+                card.className = 'thought-card category-' + stratagem.categorie;
+                
+                // Progress bar
+                const progress = ((stratagem.numero) / 49) * 100;
+                document.getElementById('progressFill').style.width = progress + '%';
+                
+                // Marquer comme vu
+                const key = `stratagem_${stratagem.id}`;
+                if (!viewedStratagems[key]) {
+                    viewedStratagems[key] = new Date().toISOString();
+                    localStorage.setItem('viewedStratagems49', JSON.stringify(viewedStratagems));
+                }
+                
+                checkIfFavorite();
+                updateStats();
+                card.style.opacity = '1';
+            }, 300);
+            
+            updateNavButtons();
+        }
+
+        function updateNavButtons() {
+            document.getElementById('prevBtn').disabled = currentIndex === 0;
+            document.getElementById('nextBtn').disabled = currentIndex === stratagemes.length - 1;
+        }
+
+        function setupEventListeners() {
+            // Navigation
+            document.getElementById('prevBtn').addEventListener('click', () => {
+                if (currentIndex > 0) {
+                    currentIndex--;
+                    loadStratagem();
+                }
+            });
+            
+            document.getElementById('nextBtn').addEventListener('click', () => {
+                if (currentIndex < stratagemes.length - 1) {
+                    currentIndex++;
+                    loadStratagem();
+                }
+            });
+            
+            document.getElementById('todayBtn').addEventListener('click', () => {
+                currentDate = new Date();
+                initializeApp();
+                loadStratagem();
+            });
+            
+            // Thème
+            document.getElementById('themeToggle').addEventListener('click', () => {
+                document.body.classList.toggle('light-mode');
+                const theme = document.body.classList.contains('light-mode') ? 'light' : 'dark';
+                localStorage.setItem('theme', theme);
+            });
+            
+            // Actions
+            document.getElementById('favoriteBtn').addEventListener('click', toggleFavorite);
+            document.getElementById('favoritesBtn').addEventListener('click', openFavoritesModal);
+            document.getElementById('searchBtn').addEventListener('click', openSearchModal);
+            document.getElementById('searchInput').addEventListener('input', performSearch);
+            document.getElementById('shareBtn').addEventListener('click', shareStratagem);
+            document.getElementById('linkedinBtn').addEventListener('click', shareOnLinkedIn);
+        }
+
+        function toggleFavorite() {
+            const stratagem = stratagemes[currentIndex];
+            const favIndex = favorites.findIndex(f => f.id === stratagem.id);
+            
+            if (favIndex === -1) {
+                favorites.push({
+                    ...stratagem,
+                    savedDate: new Date().toISOString()
+                });
+                showToast('✨ Ajouté aux favoris');
+            } else {
+                favorites.splice(favIndex, 1);
+                showToast('Retiré des favoris');
+            }
+            
+            localStorage.setItem('cisoFavorites49', JSON.stringify(favorites));
+            checkIfFavorite();
+            updateStats();
+        }
+
+        function checkIfFavorite() {
+            const stratagem = stratagemes[currentIndex];
+            const isFavorite = favorites.some(f => f.id === stratagem.id);
+            document.getElementById('favIcon').textContent = isFavorite ? '⭐' : '☆';
+            document.getElementById('favoriteBtn').classList.toggle('active', isFavorite);
+        }
+
+        function updateStats() {
+            const totalViewed = Object.keys(viewedStratagems).length;
+            const totalFavs = favorites.length;
+            
+            if (document.getElementById('totalViewed')) {
+                document.getElementById('totalViewed').textContent = totalViewed;
+            }
+            if (document.getElementById('totalFavorites')) {
+                document.getElementById('totalFavorites').textContent = totalFavs;
+            }
+        }
+
+        function openFavoritesModal() {
+            const modal = document.getElementById('favoritesModal');
+            const list = document.getElementById('favoritesList');
+            
+            updateStats();
+            
+            if (favorites.length === 0) {
+                list.innerHTML = '<div class="empty-state">Aucun favori pour le moment</div>';
+            } else {
+                list.innerHTML = favorites.map(fav => `
+                    <div class="favorite-item" onclick="loadFavorite(${fav.id})">
+                        <div class="favorite-date">Stratagème ${fav.numero} - ${fav.theme}</div>
+                        <div class="favorite-preview">${fav.ciso}</div>
+                    </div>
+                `).join('');
+            }
+            
+            modal.classList.add('active');
+        }
+
+        function closeFavoritesModal() {
+            document.getElementById('favoritesModal').classList.remove('active');
+        }
+
+        function openSearchModal() {
+            const modal = document.getElementById('searchModal');
+            showAllStratagems();
+            modal.classList.add('active');
+        }
+
+        function closeSearchModal() {
+            document.getElementById('searchModal').classList.remove('active');
+            document.getElementById('searchInput').value = '';
+        }
+
+        function filterByCategory(category) {
+            const filtered = stratagemes.filter(s => s.categorie === category);
+            displaySearchResults(filtered);
+        }
+
+        function showAllStratagems() {
+            displaySearchResults(stratagemes);
+        }
+
+        function performSearch() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            if (query.length < 2) {
+                showAllStratagems();
+                return;
+            }
+            
+            const results = stratagemes.filter(s => 
+                s.sunTzu.toLowerCase().includes(query) ||
+                s.ciso.toLowerCase().includes(query) ||
+                s.theme.toLowerCase().includes(query) ||
+                s.chapitre.toLowerCase().includes(query)
+            );
+            
+            displaySearchResults(results);
+        }
+
+        function displaySearchResults(results) {
+            const container = document.getElementById('searchResults');
+            
+            if (results.length === 0) {
+                container.innerHTML = '<div class="empty-state">Aucun résultat</div>';
+            } else {
+                container.innerHTML = results.map(result => {
+                    const icon = result.categorie === 'offensive' ? '🗡️' : 
+                                result.categorie === 'defensive' ? '🛡️' : '🔄';
+                    return `
+                    <div class="favorite-item" onclick="loadFavorite(${result.id})">
+                        <div class="favorite-date">${icon} Stratagème ${result.numero} - ${result.theme}</div>
+                        <div class="favorite-preview">${result.ciso}</div>
+                    </div>
+                `}).join('');
+            }
+        }
+
+        function loadFavorite(id) {
+            const index = stratagemes.findIndex(s => s.id === id);
+            if (index !== -1) {
+                currentIndex = index;
+                loadStratagem();
+                closeFavoritesModal();
+                closeSearchModal();
+            }
+        }
+
+        async function shareStratagem() {
+            const s = stratagemes[currentIndex];
+            const text = `🎯 Stratagème ${s.numero}/49 - L'Art de la Guerre du CISO\n\n"${s.ciso}"\n\n${s.chapitre} - ${s.theme}`;
+            
+            if (navigator.share) {
+                try {
+                    await navigator.share({
+                        title: 'L\'Art de la Guerre du CISO',
+                        text: text
+                    });
+                } catch (err) {
+                    copyToClipboard(text);
+                }
+            } else {
+                copyToClipboard(text);
+            }
+        }
+
+        function shareOnLinkedIn() {
+            const s = stratagemes[currentIndex];
+            const icon = s.categorie === 'offensive' ? '🗡️' : 
+                        s.categorie === 'defensive' ? '🛡️' : '🔄';
+            const text = encodeURIComponent(
+                `${icon} Stratagème ${s.numero}/49 - L'Art de la Guerre du CISO\n\n` +
+                `"${s.ciso}"\n\n` +
+                `${s.chapitre}\n\n` +
+                `#Cybersecurity #CISO #InfoSec #ISO27001 #ZeroTrust #ThreatIntelligence`
+            );
+            window.open(`https://www.linkedin.com/sharing/share-offsite/?summary=${text}`, '_blank');
+        }
+
+        function copyToClipboard(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            showToast('📋 Copié dans le presse-papier');
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // Service Worker
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').catch(err => {
+                console.log('Service Worker registration failed:', err);
+            });
+        }
+    </script>
+</body>
+</html>
