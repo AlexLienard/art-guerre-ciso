@@ -2,7 +2,7 @@
   "name": "L'Art de la Guerre du CISO",
   "short_name": "CISO Art",
   "description": "Pensées quotidiennes de Sun Tzu transposées pour le CISO moderne",
-  "start_url": "art-guerre-ciso.html",
+  "start_url": "index.html",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#1a1a2e",
